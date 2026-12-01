@@ -150,6 +150,7 @@
     if (!L || !A.CATS[cat]) return;
     if (who === 'host') { if (cat !== L.hostCat) { L.guestCat = L.hostCat; L.hostCat = cat; } }
     else if (cat !== L.guestCat) { L.hostCat = L.guestCat; L.guestCat = cat; }
+    if (L.mode === 'host' && !L.connected && L.pending && L.pending.setCat) L.pending.setCat(L.hostCat);
     sendLobby();
     renderLobby();
   }
@@ -187,7 +188,7 @@
   $('#btn-host').addEventListener('click', () => {
     S.unlock(); S.play('click');
     menuStatus('');
-    if (!TT.Net.available()) { menuStatus('Nenačetla se knihovna pro online hru (PeerJS). Jsi online?', true); return; }
+    if (!TT.Net.available()) { menuStatus('Nenačetla se knihovna pro online hru. Jsi online? Zkus obnovit stránku.', true); return; }
     L = { mode: 'host', hostCat: 'leos', guestCat: 'antena', settings: readSettings(), connected: false, code: null };
     show('scr-lobby');
     lobbyStatus('Zakládám místnost…');
@@ -196,7 +197,7 @@
       onCode(code) {
         if (!L) return;
         L.code = code;
-        lobbyStatus('Čekám na soupeře. Pošli mu kód nebo odkaz.');
+        lobbyStatus('Čekám na soupeře. Místnost uvidí v menu v seznamu, nebo mu pošli kód.');
         renderLobby();
       },
       onLink(link) {
@@ -211,13 +212,14 @@
         renderLobby();
       },
       onError(msg) { lobbyStatus(msg, true); },
-    });
+    }, { cat: L.hostCat });
   });
 
   function joinGame(raw) {
     const code = String(raw || '').trim().toUpperCase();
     if (!/^[A-Z]{4}$/.test(code)) { menuStatus('Kód má 4 písmena.', true); return; }
-    if (!TT.Net.available()) { menuStatus('Nenačetla se knihovna pro online hru (PeerJS). Jsi online?', true); return; }
+    if (!TT.Net.available()) { menuStatus('Nenačetla se knihovna pro online hru. Jsi online? Zkus obnovit stránku.', true); return; }
+    if (L) return;
     menuStatus('Připojuji se k místnosti ' + code + '…');
     $('#btn-join').disabled = true;
     if (pendingJoin) pendingJoin.cancel();
@@ -686,6 +688,7 @@
     renderer.anim = null;
     L = null;
     hideOverlay();
+    $('#join-code').value = '';
     show('scr-menu');
   }
 
@@ -782,12 +785,54 @@
     card.querySelector('#ov-close').addEventListener('click', () => { S.play('click'); hideOverlay(); });
   }
 
+  /* ---------- seznam otevřených místností ---------- */
+  let roomsKey = null;
+  function renderRooms(list) {
+    const box = $('#room-list');
+    const key = list.slice(0, 5).map((r) => r.code + r.cat).join(',');
+    if (key === roomsKey) return; // nic se nezměnilo – nepřekreslovat (jinak bliká)
+    roomsKey = key;
+    if (!list.length) {
+      box.innerHTML = '<div class="room-empty">Zatím tu nic není. Až druhý klikne na „Založit hru“, místnost se tu objeví.</div>';
+      return;
+    }
+    box.innerHTML = '';
+    for (const r of list.slice(0, 5)) {
+      const row = document.createElement('div');
+      row.className = 'room-row';
+      row.innerHTML = '<canvas></canvas><div class="room-text">' + NAMES[r.cat].nom + ' čeká na soupeře<small>' + r.code + '</small></div><button class="btn small primary">Připojit</button>';
+      const cv = row.querySelector('canvas');
+      portraitCanvas(cv, 40);
+      A.drawPortrait(cv, r.cat, {});
+      row.querySelector('button').addEventListener('click', () => { S.unlock(); S.play('click'); $('#join-code').value = r.code; joinGame(r.code); });
+      box.appendChild(row);
+    }
+  }
+  if (TT.Net.available()) {
+    TT.Net.watchRooms(renderRooms);
+    TT.Net.onStatus((n) => {
+      const el = $('#net-status');
+      el.textContent = n > 0 ? '' : 'Připojuji se k serveru…';
+      el.classList.remove('bad');
+    });
+    setTimeout(() => {
+      if (TT.Net.bus().connected() === 0) {
+        const el = $('#net-status');
+        el.textContent = 'Nejde se připojit k serveru. Zkontroluj internet a obnov stránku.';
+        el.classList.add('bad');
+      }
+    }, 12000);
+  } else {
+    $('#room-list').innerHTML = '<div class="room-empty">Nenačetla se knihovna pro online hru. Zkus obnovit stránku.</div>';
+  }
+
   /* ---------- start ---------- */
   makeIcons();
   updateRecordLine();
   window.addEventListener('pagehide', () => {
     if (G.session) G.session.leave();
     else if (L && L.link) L.link.close();
+    else if (L && L.pending) L.pending.cancel();
   });
   const hashCode = (location.hash || '').replace('#', '').toUpperCase();
   if (/^[A-Z]{4}$/.test(hashCode)) {

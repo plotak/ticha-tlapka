@@ -81,6 +81,19 @@ h2 { margin: 0 0 6px; font-size: 30px; color: var(--primary-dark); }
 }
 #join-code:focus { outline: none; border-color: var(--primary); }
 .record { margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); }
+#rooms { width: 100%; background: #f7f1fd; border-radius: 18px; padding: 8px 12px 6px; }
+.rooms-title { font-weight: 800; font-size: 15px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.8px; }
+#room-list { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 2px; }
+.room-empty { font-size: 14px; font-weight: 600; color: var(--ink-soft); padding: 4px 0; }
+.room-row {
+  display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 14px; padding: 5px 8px 5px 6px;
+  box-shadow: 0 2px 8px rgba(90, 60, 130, 0.10); text-align: left; animation: rise 0.3s ease-out;
+}
+.room-row canvas { width: 40px; height: 40px; flex: none; }
+.room-row .room-text { flex: 1; font-weight: 700; font-size: 15px; line-height: 1.15; }
+.room-row .room-text small { display: block; font-weight: 600; color: var(--ink-soft); font-size: 12.5px; letter-spacing: 1px; }
+#net-status { font-size: 12px; font-weight: 700; color: var(--ink-soft); min-height: 16px; }
+#net-status.bad { color: #d94a6a; }
 
 /* ---------- lobby ---------- */
 .lobby-card { width: min(640px, 100%); padding: 22px; text-align: center; }

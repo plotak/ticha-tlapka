@@ -22,6 +22,11 @@
       <p class="tag">Dvě kočky, jeden byt a málo pamlsků.</p>
       <div class="menu-buttons">
         <button id="btn-host" class="btn big primary">Založit hru</button>
+        <div id="rooms">
+          <div class="rooms-title">Otevřené místnosti</div>
+          <div id="room-list"></div>
+          <div id="net-status"></div>
+        </div>
         <div class="join-row">
           <input id="join-code" maxlength="4" placeholder="KÓD" autocomplete="off" spellcheck="false" aria-label="Kód místnosti">
           <button id="btn-join" class="btn big">Připojit se</button>
@@ -150,7 +155,7 @@
   <div id="overlay" class="hidden"><div id="overlay-card" class="card"></div></div>
 </div>
 
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.3/dist/mqtt.min.js"></script>
 <script src="js/rules.js"></script>
 <script src="js/art.js"></script>
 <script src="js/audio.js"></script>

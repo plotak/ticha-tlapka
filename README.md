@@ -5,8 +5,9 @@ Oba hráči zároveň a potají naplánují 3 kroky a pak se oba plány přehraj
 
 ## Jak hrát
 
-1. Jeden klikne na **Založit hru** a pošle druhému čtyřpísmenný kód (nebo odkaz).
-2. Druhý zadá kód a klikne na **Připojit se**.
+1. Jeden klikne na **Založit hru**.
+2. Druhému se místnost objeví v menu v seznamu **Otevřené místnosti** – stačí kliknout na **Připojit**.
+   (Jde to i přes čtyřpísmenný kód nebo odkaz.)
 3. Vyberete si kočky a hostitel spustí hru.
 
 Pravidla jsou ve hře pod tlačítkem **Jak se hraje**.
@@ -14,7 +15,9 @@ Pravidla jsou ve hře pod tlačítkem **Jak se hraje**.
 ## Technika
 
 - Čisté HTML, CSS a JavaScript, nic se nesestavuje. Stačí statický hosting (GitHub Pages).
-- Spojení mezi hráči jde napřímo přes WebRTC ([PeerJS](https://peerjs.com/)), takže není potřeba vlastní server.
+- Zprávy mezi hráči jdou přes veřejné MQTT servery (HiveMQ, EMQX, Mosquitto) přes WebSocket,
+  takže to projde za každým routerem a není potřeba vlastní server. Posílá se přes všechny naráz
+  a duplicity se zahazují, takže výpadek jednoho serveru nevadí.
 - Všechna grafika i zvuky se generují v kódu (canvas + WebAudio).
 
 ## Spuštění u sebe

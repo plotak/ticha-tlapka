@@ -112,6 +112,19 @@
     lose() { [523, 440, 349, 262].forEach((f, i) => tone('triangle', f, null, 0.3, 0.12, i * 0.14)); },
     start() { [392, 523, 659].forEach((f, i) => tone('triangle', f, null, 0.2, 0.12, i * 0.09)); },
     bulb() { tone('sine', 1200, 1800, 0.12, 0.12); tone('sine', 1800, 1200, 0.15, 0.08, 0.12); },
+    // Noční loupež
+    creak() { tone('sawtooth', 180, 120, 0.35, 0.08); tone('square', 95, 140, 0.3, 0.04, 0.05); noise(0.3, 0.05, 'bandpass', 900, 500, 0, 6); },
+    rattle() { for (let i = 0; i < 4; i++) noise(0.06, 0.22, 'bandpass', 2200, 1800, i * 0.07, 4); tone('square', 160, 90, 0.25, 0.06); },
+    clink() { tone('triangle', 1700, 1500, 0.08, 0.08); },
+    beep() { tone('square', 1046, null, 0.07, 0.06); },
+    unlock() { tone('triangle', 784, null, 0.1, 0.12); tone('triangle', 1175, null, 0.14, 0.12, 0.09); noise(0.05, 0.12, 'highpass', 3000, null, 0.02); },
+    fridge() { noise(0.5, 0.1, 'lowpass', 400, 200); tone('sine', 120, 120, 0.8, 0.05); tone('triangle', 660, 990, 0.2, 0.1, 0.1); },
+    crash() { noise(0.35, 0.3, 'highpass', 2500, 6000); [2400, 3100, 1900].forEach((f, i) => tone('triangle', f, f * 0.8, 0.15, 0.08, i * 0.05)); },
+    mumble() { tone('sine', 140, 110, 0.5, 0.18); tone('sine', 180, 130, 0.4, 0.1, 0.35); },
+    rustle() { noise(0.6, 0.08, 'bandpass', 1500, 900, 0, 0.8); },
+    alarm() { for (let i = 0; i < 6; i++) tone('square', 1400, null, 0.08, 0.08, i * 0.16); },
+    caught() { tone('sawtooth', 300, 150, 0.5, 0.14); noise(0.3, 0.1, 'lowpass', 800, 300); },
+    sniff() { noise(0.12, 0.12, 'highpass', 2500, null); noise(0.12, 0.12, 'highpass', 2500, null, 0.16); },
   };
 
   TT.Sound = {

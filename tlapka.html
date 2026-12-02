@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tichá tlapka</title>
+  <meta name="description" content="Kočičí souboj pro dva: oba naráz a potají naplánujete tahy, pak se uvidí.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%238a63d2'%3E%3Cellipse cx='32' cy='42' rx='14' ry='12'/%3E%3Cellipse cx='15' cy='27' rx='6' ry='8'/%3E%3Cellipse cx='26' cy='16' rx='6' ry='8'/%3E%3Cellipse cx='38' cy='16' rx='6' ry='8'/%3E%3Cellipse cx='49' cy='27' rx='6' ry='8'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ MENU ============ -->
+  <section id="scr-menu" class="screen active">
+    <div class="card menu-card">
+      <a class="back-link" href="./">← Kočičí hry</a>
+      <canvas id="menu-scene"></canvas>
+      <h1>Tichá tlapka</h1>
+      <p class="tag">Dvě kočky, jeden byt a málo pamlsků.</p>
+      <div class="menu-buttons">
+        <button id="btn-host" class="btn big primary">Založit hru</button>
+        <div id="rooms">
+          <div class="rooms-title">Otevřené místnosti</div>
+          <div id="room-list"></div>
+          <div id="net-status"></div>
+        </div>
+        <div class="join-row">
+          <input id="join-code" maxlength="4" placeholder="KÓD" autocomplete="off" spellcheck="false" aria-label="Kód místnosti">
+          <button id="btn-join" class="btn big">Připojit se</button>
+        </div>
+        <div class="menu-row">
+          <button id="btn-bot" class="btn">Trénink s botem</button>
+          <button id="btn-help" class="btn ghost">Jak se hraje</button>
+        </div>
+      </div>
+      <p id="menu-status" class="status"></p>
+      <p id="menu-record" class="record"></p>
+    </div>
+  </section>
+
+  <!-- ============ LOBBY ============ -->
+  <section id="scr-lobby" class="screen">
+    <div class="card lobby-card">
+      <h2 id="lobby-title">Nová hra</h2>
+      <div id="room-box" class="room-box">
+        <div>Kód místnosti</div>
+        <div id="room-code" class="room-code">····</div>
+        <button id="btn-copy" class="btn small">Zkopírovat odkaz</button>
+      </div>
+      <p id="lobby-status" class="status"></p>
+      <div class="cat-pick">
+        <button class="cat-card" data-cat="leos">
+          <canvas></canvas>
+          <span class="cat-name">Leoš</span>
+          <span class="cat-desc">Napoleon. Černobílý dobyvatel, kterému chybí lampa.</span>
+          <span class="cat-owner"></span>
+        </button>
+        <button class="cat-card" data-cat="antena">
+          <canvas></canvas>
+          <span class="cat-name">Anténa</span>
+          <span class="cat-desc">Athena. Zrzavá stratégka s ušima jako antény.</span>
+          <span class="cat-owner"></span>
+        </button>
+      </div>
+      <div class="settings">
+        <label>Čas na tah
+          <select id="set-time">
+            <option value="15">15 s</option>
+            <option value="20">20 s</option>
+            <option value="30" selected>30 s</option>
+            <option value="45">45 s</option>
+            <option value="60">60 s</option>
+          </select>
+        </label>
+        <label>Zápas
+          <select id="set-rounds">
+            <option value="1">1 kolo</option>
+            <option value="3" selected>na 2 vítězná kola</option>
+            <option value="5">na 3 vítězná kola</option>
+          </select>
+        </label>
+        <label>Pamlsků na výhru
+          <select id="set-target">
+            <option value="4">4</option>
+            <option value="5" selected>5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="set-events" checked> Večerní události (noc, vysavač)</label>
+      </div>
+      <div class="lobby-buttons">
+        <button id="btn-start" class="btn big primary">Začít</button>
+        <button id="btn-leave" class="btn ghost">Zpět</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HRA ============ -->
+  <section id="scr-game" class="screen">
+    <div id="hud-top">
+      <div class="pl" id="pl0">
+        <canvas class="face"></canvas>
+        <div class="pl-info">
+          <div class="pl-name"></div>
+          <div class="pl-treats"></div>
+          <div class="pl-badges"></div>
+        </div>
+        <div class="pl-rounds"></div>
+      </div>
+      <div id="center-info">
+        <div id="turn-label"></div>
+        <div id="timer"><div id="timer-fill"></div></div>
+        <div id="event-label"></div>
+      </div>
+      <div class="pl right" id="pl1">
+        <canvas class="face"></canvas>
+        <div class="pl-info">
+          <div class="pl-name"></div>
+          <div class="pl-treats"></div>
+          <div class="pl-badges"></div>
+        </div>
+        <div class="pl-rounds"></div>
+      </div>
+    </div>
+    <div id="board-wrap">
+      <canvas id="board"></canvas>
+      <div id="toast"></div>
+    </div>
+    <div id="hud-bottom">
+      <div id="plan-box">
+        <div id="plan-slots"></div>
+        <div id="plan-hint"></div>
+      </div>
+      <div id="actions">
+        <button class="act" data-mode="walk" title="Krok o 1 pole (šipky / WASD)"><b>Krok</b><small>šipky</small></button>
+        <button class="act" data-mode="pounce" title="Skok o 2 pole (Shift + šipka)"><b>Skok</b><small>Shift</small></button>
+        <button class="act" data-mode="laser" title="Laserové oči (L + šipka)"><b>Laser</b><small>L</small></button>
+        <button class="act" data-do="wait" title="Počkat na místě (C)"><b>Čekat</b><small>C</small></button>
+        <button class="act" data-do="undo" title="Vrátit poslední krok (Backspace / pravé tlačítko)"><b>Zpět</b><small>⌫</small></button>
+      </div>
+      <button id="btn-done" class="btn primary">Hotovo ✓<small>Enter</small></button>
+      <div id="emotes"></div>
+    </div>
+    <div id="corner">
+      <button id="btn-mute" class="btn tiny" title="Zvuk (M)">🔊</button>
+      <button id="btn-ghelp" class="btn tiny" title="Pravidla">?</button>
+      <button id="btn-quit" class="btn tiny" title="Odejít do menu">✕</button>
+    </div>
+  </section>
+
+  <div id="overlay" class="hidden"><div id="overlay-card" class="card"></div></div>
+</div>
+
+<script src="https://unpkg.com/mqtt@5.10.3/dist/mqtt.min.js"></script>
+<script src="js/rules.js?v=4"></script>
+<script src="js/art.js?v=4"></script>
+<script src="js/audio.js?v=4"></script>
+<script src="js/render.js?v=4"></script>
+<script src="js/net.js?v=4"></script>
+<script src="js/session.js?v=4"></script>
+<script src="js/main.js?v=4"></script>
+</body>
+</html>

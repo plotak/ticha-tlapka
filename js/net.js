@@ -9,7 +9,7 @@
     'wss://broker.emqx.io:8084/mqtt',
     'wss://test.mosquitto.org:8081/mqtt',
   ];
-  const ROOT = 'tichatlapka/v2/';
+  const ROOT = window.TT_NET_ROOT || 'tichatlapka/v2/';
   const ROOMS = ROOT + 'rooms/';
   const ALPH = 'ABCDEFGHJKMNPQRSTUVWXYZ';
   const rid = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);

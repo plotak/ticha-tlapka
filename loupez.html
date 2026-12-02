@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Noční loupež</title>
+  <meta name="description" content="Kočičí spolupráce pro dva: jedna kočka se v noci plíží pro šunku, druhá radí ze skříně.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%232b2346'/%3E%3Cpath d='M40 14a18 18 0 1 0 10 30A15 15 0 0 1 40 14z' fill='%23fff3c4'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="loupez.css?v=4">
+</head>
+<body class="night">
+<div id="app">
+
+  <section id="scr-menu" class="screen active">
+    <div class="card menu-card">
+      <a class="back-link" href="./">← Kočičí hry</a>
+      <canvas id="menu-scene"></canvas>
+      <h1>Noční loupež</h1>
+      <p class="tag">Jedna kočka se plíží pro šunku, druhá radí ze skříně.</p>
+      <div class="menu-buttons">
+        <button id="btn-host" class="btn big primary">Založit hru</button>
+        <div id="rooms">
+          <div class="rooms-title">Otevřené místnosti</div>
+          <div id="room-list"></div>
+          <div id="net-status"></div>
+        </div>
+        <div class="join-row">
+          <input id="join-code" maxlength="4" placeholder="KÓD" autocomplete="off" spellcheck="false" aria-label="Kód místnosti">
+          <button id="btn-join" class="btn big">Připojit se</button>
+        </div>
+        <div class="menu-row">
+          <button id="btn-solo" class="btn">Vyzkoušet si to sám</button>
+          <button id="btn-help" class="btn ghost">Jak se hraje</button>
+        </div>
+      </div>
+      <p id="menu-status" class="status"></p>
+      <p id="menu-record" class="record"></p>
+    </div>
+  </section>
+
+  <section id="scr-lobby" class="screen">
+    <div class="card lobby-card">
+      <h2 id="lobby-title">Nová hra</h2>
+      <div id="room-box" class="room-box">
+        <div>Kód místnosti</div>
+        <div id="room-code" class="room-code">····</div>
+        <button id="btn-copy" class="btn small">Zkopírovat odkaz</button>
+      </div>
+      <p id="lobby-status" class="status"></p>
+      <div class="cat-pick">
+        <button class="cat-card" data-cat="leos">
+          <canvas></canvas>
+          <span class="cat-name">Leoš</span>
+          <span class="cat-desc">U rozsvícené lampy se zasekne a vypaluje si oči.</span>
+          <span class="cat-owner"></span>
+        </button>
+        <button class="cat-card" data-cat="antena">
+          <canvas></canvas>
+          <span class="cat-name">Anténa</span>
+          <span class="cat-desc">Když jde kolem hrnku a neplíží se, shodí ho.</span>
+          <span class="cat-owner"></span>
+        </button>
+      </div>
+      <p class="lobby-note">Role se střídají: jednu noc se plížíš ty, další noc hlídáš ze skříně.</p>
+      <div class="settings">
+        <label>Začít od
+          <select id="set-start">
+            <option value="1">pondělí</option><option value="2">úterý</option><option value="3">středy</option>
+            <option value="4">čtvrtka</option><option value="5">pátku</option><option value="6">soboty</option><option value="7">neděle</option>
+          </select>
+        </label>
+      </div>
+      <div class="lobby-buttons">
+        <button id="btn-start" class="btn big primary">Začít týden</button>
+        <button id="btn-leave" class="btn ghost">Zpět</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="scr-game" class="screen">
+    <div id="topbar">
+      <div class="tb-box" id="tb-left">
+        <div id="tb-day"></div>
+        <div id="tb-lives"></div>
+      </div>
+      <div class="tb-box" id="tb-center">
+        <div id="tb-clock">0:00</div>
+        <div id="tb-clockbar"><div id="tb-clockfill"></div></div>
+        <div id="tb-role"></div>
+      </div>
+      <div class="tb-box" id="tb-items"></div>
+    </div>
+    <div id="game-area">
+      <div id="world-wrap">
+        <canvas id="world"></canvas>
+        <div id="prompt"></div>
+        <div id="toast"></div>
+        <div id="panel" class="hidden"></div>
+        <div id="hint"></div>
+      </div>
+      <aside id="side">
+        <div class="side-card" id="sleep-card">
+          <div class="side-title">Spánek páníčka</div>
+          <div id="sleep-bar"><div id="sleep-fill"></div></div>
+          <div id="sleep-text"></div>
+        </div>
+        <div class="side-card" id="mini-card"><canvas id="mini"></canvas></div>
+        <div class="side-card" id="photo-card">
+          <div class="side-title">Fotka z rána: magnetky na ledničce</div>
+          <div id="photo"></div>
+          <div class="side-note">Takhle musí magnetky viset, jinak lednička nepůjde otevřít. Lupič je vidí přeházené.</div>
+        </div>
+        <div class="side-card" id="code-card">
+          <div class="side-title">Lísteček: kód ke skříňce</div>
+          <div id="code"></div>
+          <div class="side-note">Tlačítka mačkat v tomhle pořadí. Lupič je má na zámku poházená.</div>
+        </div>
+        <div class="side-card tip" id="legend">
+          <div><span class="lg lg-creak"></span> vrzající prkno</div>
+          <div><span class="lg lg-sensor"></span> lampa s čidlem</div>
+          <div><span class="lg lg-vac"></span> kudy pojede vysavač</div>
+          <div><span class="lg lg-x">✕</span> kde je schovaná myška</div>
+        </div>
+      </aside>
+    </div>
+    <div id="corner">
+      <button id="btn-mute" class="btn tiny" title="Zvuk (M)">🔊</button>
+      <button id="btn-ghelp" class="btn tiny" title="Pravidla">?</button>
+      <button id="btn-quit" class="btn tiny" title="Odejít do menu">✕</button>
+    </div>
+  </section>
+
+  <div id="overlay" class="hidden"><div id="overlay-card" class="card"></div></div>
+  <div id="overlay2" class="hidden"><div id="overlay2-card" class="card"></div></div>
+</div>
+
+<script>window.TT_NET_ROOT = 'nocniloupez/v1/';</script>
+<script src="https://unpkg.com/mqtt@5.10.3/dist/mqtt.min.js"></script>
+<script src="js/art.js?v=4"></script>
+<script src="js/audio.js?v=4"></script>
+<script src="js/net.js?v=4"></script>
+<script src="js/loupez/gen.js?v=4"></script>
+<script src="js/loupez/sim.js?v=4"></script>
+<script src="js/loupez/art2.js?v=4"></script>
+<script src="js/loupez/view.js?v=4"></script>
+<script src="js/loupez/main.js?v=4"></script>
+</body>
+</html>
